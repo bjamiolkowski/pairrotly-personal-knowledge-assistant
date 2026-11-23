@@ -45,10 +45,10 @@ def test_load_documents(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
     ]
 
 
-def test_unsupported_file_format(tmp_path: Path) -> None:
+def test_no_supported_documents(tmp_path: Path) -> None:
     (tmp_path / "document.csv").write_text("Some data", encoding="utf-8")
 
-    with pytest.raises(ValueError, match="Unsupported file format"):
+    with pytest.raises(ValueError, match="No documents found in directory"):
         loader.load_documents(tmp_path)
 
 
@@ -67,12 +67,11 @@ def test_loader_error_propagation(
         loader.load_documents(tmp_path)
 
 
+def test_ignores_unsupported_files(tmp_path: Path) -> None:
+    (tmp_path / ".gitkeep").touch()
+    (tmp_path / "document.txt").write_text("Some data", encoding="utf-8")
 
+    documents = loader.load_documents(tmp_path)
 
-
-
-
-
-
-
-
+    assert len(documents) == 1
+    assert documents[0].page_content == "Some data"

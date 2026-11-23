@@ -60,7 +60,12 @@ def build_embeddings(chunks: list[Document]) -> np.ndarray:
         raise ValueError("Document chunks must contain non-empty text.")
 
     embedding_model = get_embedding_model()
-    vectors = embedding_model.embed_documents(texts)
+    batch_size = 8
+    vectors = []
+
+    for start in range(0, len(texts), batch_size):
+        batch = texts[start:start + batch_size]
+        vectors.extend(embedding_model.embed_documents(batch))
 
     if len(vectors) != len(texts):
         raise ValueError("Embedding count does not match the chunk count.")

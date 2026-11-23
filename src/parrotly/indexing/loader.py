@@ -36,6 +36,9 @@ def load_documents(data_dir: Path) -> list[Document]:
         if not file_path.is_file():
             continue
 
+        if file_path.suffix.lower() not in {".pdf", ".txt"}:
+            continue
+
         suffix = file_path.suffix.lower()
 
         if suffix == ".txt":

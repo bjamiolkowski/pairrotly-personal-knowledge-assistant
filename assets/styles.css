@@ -1,255 +1,623 @@
-.stApp {
-    background:
-        radial-gradient(circle at 18% 80%, rgba(0, 150, 170, 0.62), transparent 34%),
-        radial-gradient(circle at 62% 56%, rgba(58, 54, 92, 0.72), transparent 42%),
-        radial-gradient(circle at 86% 18%, rgba(210, 105, 35, 0.72), transparent 36%),
-        radial-gradient(circle at 82% 78%, rgba(132, 38, 84, 0.60), transparent 38%),
-        linear-gradient(135deg, #06111d 0%, #102333 32%, #21152a 62%, #30151f 100%);
-    background-attachment: fixed;
+/* Parrotly — visual theme and compact sidebar.
+   Replace the previous stylesheet with this file; do not append it. */
+
+:root {
+    --parrotly-pink: #ff7885;
+    --parrotly-sidebar: #07111e;
+    --parrotly-muted: #8998ad;
+    --parrotly-border: #293448;
 }
 
-[data-testid="stHeader"],
-[data-testid="stBottom"],
-[data-testid="stBottom"] > div,
-[data-testid="stBottomBlockContainer"],
-[data-testid="stChatInputContainer"],
-[data-testid="stChatInputContainer"] > div {
+/* Main background: preserve the existing Parrotly gradient. */
+.stApp,
+[data-testid="stAppViewContainer"] {
+    background:
+        radial-gradient(ellipse at 14% 83%, rgba(0, 150, 170, 0.62) 0%, transparent 58%),
+        radial-gradient(ellipse at 54% 44%, rgba(58, 54, 92, 0.72) 0%, transparent 64%),
+        radial-gradient(ellipse at 95% 15%, rgba(210, 105, 35, 0.72) 0%, transparent 57%),
+        radial-gradient(ellipse at 92% 91%, rgba(132, 38, 84, 0.60) 0%, transparent 58%),
+        linear-gradient(135deg, #06111d 0%, #102333 32%, #21152a 62%, #30151f 100%) !important;
+    background-attachment: fixed !important;
+}
+
+[data-testid="stMain"],
+[data-testid="stMain"] > div,
+[data-testid="stMainBlockContainer"],
+[data-testid="stHeader"] {
     background: transparent !important;
 }
 
-.stApp,
-.stMarkdown,
-p,
-span,
-label,
-div {
-    color: rgba(255, 255, 255, 0.92);
+[data-testid="stHeader"] {
+    box-shadow: none !important;
 }
 
-h1, h2, h3 {
-    color: rgba(255, 255, 255, 0.96) !important;
+/* Sidebar background and section headings. */
+[data-testid="stSidebar"],
+[data-testid="stSidebarContent"],
+[data-testid="stSidebar"] > div:first-child {
+    background: var(--parrotly-sidebar) !important;
 }
 
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #050b14 0%, #08131f 100%);
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-right: 1px solid var(--parrotly-border);
 }
 
-.sidebar-section-title {
-    font-size: 1.6rem !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.2px;
-    margin-top: 1.25rem;
-    margin-bottom: 0.75rem;
-    color: rgba(255, 255, 255, 0.96) !important;
+[data-testid="stSidebar"] .ps-sidebar-title {
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 750;
+    line-height: 1.25;
+    margin-bottom: 28px;
 }
 
-[data-testid="stChatMessage"] {
-    background: rgba(10, 18, 32, 0.32) !important;
-    backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 14px;
-    padding: 14px;
+[data-testid="stSidebar"] .ps-workspace {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.4;
+    margin: 3px 0 12px;
 }
 
-[data-testid="stExpander"] {
-    background: rgba(10, 18, 32, 0.30) !important;
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.20) !important;
-    border-radius: 14px !important;
+[data-testid="stSidebar"] .ps-divider {
+    height: 1px;
+    background: var(--parrotly-border);
+    margin: 25px 0;
 }
 
-[data-testid="stExpander"] summary {
-    color: rgba(255, 255, 255, 0.95) !important;
+/* Mode navigation: two menu rows, with real selectable radio inputs. */
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
 }
 
-[data-testid="stPopover"] button {
-    background: rgba(255, 255, 255, 0.10) !important;
-    color: rgba(255, 255, 255, 0.95) !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+[data-testid="stSidebar"] [role="radiogroup"] label[data-baseweb="radio"] {
+    width: 100%;
+    min-height: 43px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px !important;
+    position: relative;
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+    transition: background 140ms ease;
+}
+
+/* Hide only the visual radio circle, not the underlying input. */
+[data-testid="stSidebar"] [role="radiogroup"] label[data-baseweb="radio"] > div:first-child {
+    display: none !important;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label[data-baseweb="radio"] p {
+    color: #c4cdda !important;
+    font-size: 14px !important;
+    font-weight: 500;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label[data-baseweb="radio"]:hover {
+    background: #172436;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label[data-baseweb="radio"]:has(input:checked) {
+    background: #222d40 !important;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label[data-baseweb="radio"]:has(input:checked) p {
+    color: #ffffff !important;
+    font-weight: 650 !important;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label[data-baseweb="radio"]:has(input:checked)::after {
+    content: "";
+    display: block;
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    background: var(--parrotly-pink);
+    border-radius: 50%;
+    margin-left: auto;
+}
+
+/* Navigation icons — chat bubble and document, matching the current UI. */
+[data-testid="stSidebar"] [role="radiogroup"] label[data-baseweb="radio"]::before {
+    content: "";
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    background-color: #a4b0c2;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label[data-baseweb="radio"]:nth-of-type(1)::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.9 20A9 9 0 1 0 4 16.1L2 22Z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.9 20A9 9 0 1 0 4 16.1L2 22Z'/%3E%3C/svg%3E");
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label[data-baseweb="radio"]:nth-of-type(2)::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v6h6M8 13h8M8 17h8'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v6h6M8 13h8M8 17h8'/%3E%3C/svg%3E");
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label[data-baseweb="radio"]:has(input:checked)::before {
+    background-color: var(--parrotly-pink);
+}
+
+/* Document library heading and counter. */
+[data-testid="stSidebar"] .ps-documents-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: #eef2f7;
+    margin: 0 0 14px;
+}
+
+[data-testid="stSidebar"] .ps-documents-header > span:first-child {
+    font-size: 24px !important;
+    font-weight: 750 !important;
+    line-height: 1.25 !important;
+    color: #ffffff !important;
+}
+
+[data-testid="stSidebar"] .ps-file-count {
+    color: var(--parrotly-muted);
+    font-size: 12px;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+/* Minimal file picker — remove the large dashed drop area. */
+[data-testid="stSidebar"] [data-testid="stFileUploader"] {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"],
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+}
+
+/* Keep the functional native uploader button; hide its drag/drop instructions. */
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzoneInstructions"] {
+    display: none !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-height: 43px !important;
+    margin: 0 !important;
+    padding: 0 14px !important;
+    border: 1px solid #34445b !important;
+    border-radius: 8px !important;
+    background: #172539 !important;
+    box-shadow: none !important;
+    color: transparent !important;
+    font-size: 0 !important;
+    cursor: pointer !important;
+    transition: background 150ms ease, border-color 150ms ease;
+}
+
+/* Replace only the displayed button label; its click behavior remains native. */
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section button > * {
+    font-size: 0 !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section button svg {
+    display: none !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section button::before {
+    content: "+";
+    display: inline-block;
+    color: #f1f5fa;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section button::after {
+    content: "Add documents";
+    color: #f1f5fa;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section button:hover {
+    background: #22344b !important;
+    border-color: #52647d !important;
+}
+
+/* File requirements stay directly below the upload button, above selected files. */
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+}
+
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section::after {
+    content: "PDF, TXT · Max 5 per upload · 20 total";
+    display: block;
+    color: #8d9cb2;
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 8px 0 0;
+}
+
+/* Keep Streamlit's real selected-file rows and their working remove controls.
+   The list wrapper gets a small heading and its own scroll area. */
+[data-testid="stSidebar"] [data-testid="stFileUploader"] div:has(> [data-testid="stFileUploaderFile"]) {
+    margin-top: 17px;
+    padding-top: 13px;
+    border-top: 1px solid var(--parrotly-border);
+    max-height: 225px;
+    overflow-y: auto;
+}
+
+[data-testid="stSidebar"] [data-testid="stFileUploader"] div:has(> [data-testid="stFileUploaderFile"])::before {
+    content: "SELECTED FILES";
+    display: block;
+    margin-bottom: 10px;
+    color: #b8c4d5;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.045em;
+}
+
+[data-testid="stSidebar"] [data-testid="stFileUploaderFile"] {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 6px;
+}
+
+/* Saved documents: compact, accessible, collapsed by default. */
+[data-testid="stSidebar"] .ps-saved-details {
+    border: 1px solid #29384b;
+    border-radius: 8px;
+    margin: 4px 0 12px;
+    background: transparent;
+    overflow: hidden;
+}
+
+[data-testid="stSidebar"] .ps-saved-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 13px;
+    min-height: 44px;
+    color: #e8edf5;
+    font-size: 13px;
+    font-weight: 550;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+
+[data-testid="stSidebar"] .ps-saved-summary::-webkit-details-marker {
+    display: none;
+}
+
+[data-testid="stSidebar"] .ps-saved-summary:hover {
+    background: #142235;
+}
+
+[data-testid="stSidebar"] .ps-saved-summary:focus-visible {
+    outline: 2px solid var(--parrotly-pink);
+    outline-offset: -2px;
+}
+
+[data-testid="stSidebar"] .ps-saved-summary-label,
+[data-testid="stSidebar"] .ps-saved-summary-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+}
+
+[data-testid="stSidebar"] .ps-saved-summary-label svg {
+    height: 17px;
+    width: 17px;
+    color: #a3b2c8;
+    flex-shrink: 0;
+}
+
+[data-testid="stSidebar"] .ps-saved-summary-right {
+    color: #9aaac0;
+    font-size: 12px;
+}
+
+[data-testid="stSidebar"] .ps-saved-chevron {
+    width: 16px;
+    height: 16px;
+    transition: transform 150ms ease;
+}
+
+[data-testid="stSidebar"] .ps-saved-details[open] .ps-saved-chevron {
+    transform: rotate(180deg);
+}
+
+[data-testid="stSidebar"] .ps-saved-scroll {
+    max-height: 190px;
+    padding: 5px 12px 10px;
+    border-top: 1px solid var(--parrotly-border);
+    overflow-y: auto;
+}
+
+[data-testid="stSidebar"] .ps-saved-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    padding: 5px 0;
+    color: #e8edf5;
+    font-size: 12px;
+}
+
+[data-testid="stSidebar"] .ps-saved-icon {
+    color: #a3b2c8;
+    font-size: 15px;
+    flex: 0 0 16px;
+}
+
+[data-testid="stSidebar"] .ps-saved-name {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Main action: build knowledge base. */
+[data-testid="stSidebar"] .st-key-parrotly_build button,
+[data-testid="stSidebar"] button[kind="primary"] {
+    width: 100% !important;
+    min-height: 47px !important;
+    background: var(--parrotly-pink) !important;
+    color: #1c1220 !important;
+    border: 1px solid transparent !important;
+    border-radius: 11px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+}
+
+[data-testid="stSidebar"] .st-key-parrotly_build button:hover:not(:disabled),
+[data-testid="stSidebar"] button[kind="primary"]:hover:not(:disabled) {
+    background: #ff8995 !important;
+}
+
+[data-testid="stSidebar"] .st-key-parrotly_build button:disabled,
+[data-testid="stSidebar"] button[kind="primary"]:disabled {
+    background: #995560 !important;
+    color: #281923 !important;
+    opacity: 0.65 !important;
+    cursor: not-allowed;
+}
+
+/* Clear conversation: subtle text-like action. */
+[data-testid="stSidebar"] .st-key-parrotly_clear button {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    color: #93a0b2 !important;
+    min-height: 40px;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    padding: 7px 10px !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+}
+
+[data-testid="stSidebar"] .st-key-parrotly_clear button::before {
+    content: "🗑";
+    font-size: 13px;
+    margin-right: 9px;
+}
+
+[data-testid="stSidebar"] .st-key-parrotly_clear button:hover:not(:disabled) {
+    background: #142235 !important;
+    color: #f4f6fb !important;
+}
+
+/* Chat input: keep only the field visible on the gradient. */
+[data-testid="stBottom"],
+[data-testid="stBottomBlockContainer"],
+[data-testid="stChatInputContainer"],
+[data-testid="stBottom"] > div {
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+[data-testid="stBottom"]::before,
+[data-testid="stBottom"]::after {
+    display: none !important;
+}
+
+[data-testid="stChatInput"] textarea::placeholder {
+    color: #ffffff !important;
+    opacity: 0.9 !important;
+}
+
+/* AI model selection — match the existing dark Parrotly sidebar. */
+
+/* ==========================================
+   LLM PROVIDER SETTINGS
+   ========================================== */
+
+/* Collapsible provider panel */
+
+[data-testid="stSidebar"] [data-testid="stExpander"] details {
+    background: transparent !important;
+    border: 1px solid #34445b !important;
     border-radius: 10px !important;
     box-shadow: none !important;
 }
 
-[data-testid="stPopover"] button:hover {
-    background: rgba(255, 255, 255, 0.16) !important;
-    border-color: rgba(255, 255, 255, 0.32) !important;
+/* Panel heading */
+
+[data-testid="stSidebar"] [data-testid="stExpander"] summary {
+    color: #f1f5fa !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
 }
 
-div[data-baseweb="popover"] > div {
-    background: rgba(10, 18, 32, 0.94) !important;
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
-    border-radius: 14px !important;
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35) !important;
+[data-testid="stSidebar"] [data-testid="stExpander"] summary p {
+    color: #f1f5fa !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
 }
 
-div[data-baseweb="popover"] * {
-    color: rgba(255, 255, 255, 0.92) !important;
+/* Provider and Model labels */
+
+[data-testid="stSidebar"] [data-testid="stExpander"]
+[data-testid="stSelectbox"] label p {
+    color: #d8dfea !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
 }
 
-[data-testid="stChatInput"] {
-    background: rgba(10, 18, 32, 0.34) !important;
-    backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 14px;
+/* Matching brown-graphite select fields */
+
+[data-testid="stSidebar"]
+.st-key-parrotly_provider [data-baseweb="select"] > div,
+
+[data-testid="stSidebar"]
+[class*="st-key-parrotly_model_"] [data-baseweb="select"] > div {
+    min-height: 42px !important;
+    background: #302d2b !important;
+    border: 1px solid #58504a !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
 }
 
-[data-testid="stChatInput"] textarea {
-    color: white !important;
-    background: transparent !important;
+/* Selection text and dropdown arrows */
+
+[data-testid="stSidebar"]
+.st-key-parrotly_provider [data-baseweb="select"] *,
+
+[data-testid="stSidebar"]
+[class*="st-key-parrotly_model_"] [data-baseweb="select"] * {
+    color: #f1f5fa !important;
 }
 
-[data-testid="stChatInput"] textarea::placeholder {
-    color: rgba(255, 255, 255, 0.55) !important;
+/* Hover and focus */
+
+[data-testid="stSidebar"]
+.st-key-parrotly_provider [data-baseweb="select"] > div:hover,
+
+[data-testid="stSidebar"]
+[class*="st-key-parrotly_model_"] [data-baseweb="select"] > div:hover {
+    border-color: #80736c !important;
 }
 
-[data-baseweb="select"] > div {
-    background: rgba(255, 255, 255, 0.08) !important;
-    color: white !important;
-    border-radius: 10px;
+/* Provider description */
+
+[data-testid="stSidebar"] .ps-model-hint {
+    margin-top: 8px;
+    color: #a7b4c7;
+    font-size: 12px;
+    line-height: 1.5;
 }
 
-.stButton button {
-    background: rgba(255, 255, 255, 0.08) !important;
-    backdrop-filter: blur(15px);
-    color: white !important;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 12px;
+/* Align the upload icon and text on the left */
+
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section button {
+    position: relative !important;
+    justify-content: flex-start !important;
 }
 
-.stButton button:hover {
-    background: rgba(255, 255, 255, 0.14) !important;
-    border-color: rgba(255, 255, 255, 0.28);
-}
+/* Hide the native button content */
 
-.stTextInput input {
-    background: rgba(255, 255, 255, 0.10) !important;
-    color: white !important;
-    border-radius: 10px;
-}
-
-.stTextInput input::placeholder {
-    color: rgba(255, 255, 255, 0.55) !important;
-}
-
-.kb-card {
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 14px;
-    background: rgba(10, 18, 32, 0.44);
-    padding: 12px;
-    margin-bottom: 10px;
-}
-
-.kb-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.95);
-    margin-bottom: 10px;
-}
-
-.kb-dropbox {
-    border: 1px dashed rgba(56, 189, 248, 0.35);
-    border-radius: 14px;
-
-    background:
-        linear-gradient(
-            180deg,
-            rgba(18, 24, 34, 0.75),
-            rgba(10, 15, 24, 0.85)
-        );
-
-    text-align: center;
-    padding: 18px 10px 74px 10px;
-    min-height: 170px;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-.kb-icon {
-    width: 44px;
-    height: 44px;
-
-    border-radius: 50%;
-    margin-bottom: 10px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background: rgba(248,113,113,0.12);
-    border: 1px solid rgba(248,113,113,0.20);
-
-    color: #f87171;
-    font-size: 21px;
-}
-
-.kb-main {
-    font-size: 13px;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.92);
-    line-height: 1.35;
-}
-
-.kb-main span {
-    color: #f87171;
-}
-
-.kb-sub {
-    margin-top: 5px;
-    color: rgba(255, 255, 255, 0.60);
-    font-size: 11px;
-}
-
-[data-testid="stFileUploader"] {
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    margin-top: -82px;
-    margin-bottom: 24px;
-    position: relative;
-    z-index: 10;
-}
-
-[data-testid="stFileUploader"] section {
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-}
-
-[data-testid="stFileUploader"] section > div {
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section button > * {
     display: none !important;
 }
 
+/* Plus icon */
 
-[data-testid="stFileUploader"] button {
-
-    width: 72% !important;
-    margin-left: 14% !important;
-
-    background: rgba(15,23,42,0.75) !important;
-
-    color: white !important;
-
-    border:
-    1px solid rgba(56,189,248,0.25)
-    !important;
-
-    border-radius: 10px !important;
-    height: 40px !important;
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section button::before {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
-[data-testid="stFileUploader"] button:hover {
-    background: rgba(255, 255, 255, 0.14) !important;
-    border-color: rgba(248, 113, 113, 0.55) !important;
+/* Add documents label */
+
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section button::after {
+    position: absolute;
+    left: 38px;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
-.kb-saved-file {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.66);
-    margin-top: -4px;
-    margin-bottom: 10px;
+[data-testid="stSidebar"] [class*="st-key-parrotly_mode_chat_"] button::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.9 20A9 9 0 1 0 4 16.1L2 22Z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.9 20A9 9 0 1 0 4 16.1L2 22Z'/%3E%3C/svg%3E");
+}
+
+[data-testid="stSidebar"] [class*="st-key-parrotly_mode_summarize_"] button::before {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v6h6M8 13h8M8 17h8'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v6h6M8 13h8M8 17h8'/%3E%3C/svg%3E");
+}
+
+[data-testid="stSidebar"] [class*="st-key-parrotly_mode_"][class*="_active"] button::before {
+    background-color: #ff7885;
+}
+
+[data-testid="stSidebar"] [class*="st-key-parrotly_mode_"][class*="_active"] button::after {
+    content: "";
+    height: 6px;
+    width: 6px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: #ff7885;
+}
+
+/* Clear conversation: a visible secondary action, not a faded label. */
+[data-testid="stSidebar"] .st-key-parrotly_clear button {
+    width: 100% !important;
+    min-height: 42px !important;
+    background: #172539 !important;
+    color: #eef2f7 !important;
+    border: 1px solid #34445b !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 9px 12px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    opacity: 1 !important;
+}
+
+/* Remove the old pseudo-element trash glyph from this particular button. */
+[data-testid="stSidebar"] .st-key-parrotly_clear button::before {
+    content: none !important;
+}
+
+[data-testid="stSidebar"] .st-key-parrotly_clear button:hover {
+    background: #22344b !important;
+    color: #ffffff !important;
+    border-color: #52647d !important;
 }

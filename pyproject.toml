@@ -29,3 +29,7 @@ dev = [
     "pandas>=2,<3",
     "scikit-learn>=1.5,<2",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib"]
