@@ -1,18 +1,37 @@
-version: "3.9"
-
 services:
-  parrotly-personal-knowledge-assistant:
+  pairrotly:
     build: .
-    container_name: parrotly-personal-knowledge-assistant
+    container_name: pairrotly
 
     ports:
-      - "8501:8501"
+      - "127.0.0.1:8501:8501"
 
     env_file:
       - .env
 
+    environment:
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      QDRANT_URL: http://qdrant:6333
+
     volumes:
       - ./data:/app/data
-      - ./logs:/app/logs
+
+    depends_on:
+      - qdrant
 
     restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    container_name: pairrotly-qdrant
+
+    ports:
+      - "127.0.0.1:6333:6333"
+
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+    restart: unless-stopped
+
+volumes:
+  qdrant_data:

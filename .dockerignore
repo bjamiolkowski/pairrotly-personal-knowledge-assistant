@@ -1,10 +1,40 @@
+# Python
+**/__pycache__/
+**/*.py[cod]
+
+# Virtual environments
 venv/
 .venv/
-__pycache__/
-*.pyc
+
+# Version control
 .git/
-logs/
-data/*.pdf
-storage/
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
 .streamlit/secrets.toml
+
+# Document library
+data/
+
+# Logs
+logs/
+**/*.log
+
+# Testing
+tests/
+.pytest_cache/
+
+# Packaging
+**/*.egg-info/
+build/
+dist/
+
+# IDEs
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,34 +1,56 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "parrotly-personal-knowledge-assistant"
-version = "0.1.0"
+name = "pairrotly"
+version = "0.2.0"
+description = "A modular AI-powered personal knowledge assistant using retrieval-augmented generation."
+readme = "README.md"
 requires-python = ">=3.11"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+
+keywords = [
+    "artificial-intelligence",
+    "rag",
+    "llm",
+    "knowledge-assistant",
+    "hybrid-search",
+    "semantic-search",
+]
+
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 
 dependencies = [
-    "faiss-cpu>=1.16,<2",
+    "langchain-anthropic",
     "langchain-core>=1.8,<2",
-    "langchain-community==0.4.2",
     "langchain-ollama>=1.1,<2",
+    "langchain-openai",
     "langchain-text-splitters>=1.1,<2",
     "numpy>=1.26,<3",
-    "pypdf>=6,<8",
+    "pymupdf>=1.24,<2",
     "python-dotenv>=1,<2",
-    "rank-bm25==0.2.2",
+    "qdrant-client[fastembed]>=1.16,<2",
     "sentence-transformers>=6.3,<7",
     "streamlit>=1.66,<2",
-    "fastapi>=0.165,<1",
-    "uvicorn>=0.46,<1",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8,<10",
-    "pandas>=2,<3",
-    "scikit-learn>=1.5,<2",
 ]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["pairrotly*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -621,3 +621,182 @@
     color: #ffffff !important;
     border-color: #52647d !important;
 }
+
+/* Saved documents: native expandable list with working Remove / Undo actions.
+   Append to the end of assets/styles.css. Keep the existing gradient. */
+[data-testid="stSidebar"] .st-key-parrotly_saved_panel [data-testid="stExpander"] {
+    margin: 8px 0 12px !important;
+}
+
+[data-testid="stSidebar"] .st-key-parrotly_saved_panel [data-testid="stExpander"] details {
+    background: transparent !important;
+    border: 1px solid #34445b !important;
+    border-radius: 9px !important;
+}
+
+[data-testid="stSidebar"] .st-key-parrotly_saved_panel [data-testid="stExpander"] summary p {
+    font-size: 12px !important;
+    color: #eef2f7 !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stSidebar"] .ps-saved-item,
+[data-testid="stSidebar"] .ps-saved-pending {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #e8edf5;
+    font-size: 12px;
+}
+
+[data-testid="stSidebar"] .ps-saved-pending {
+    color: #92a0b4;
+    text-decoration: line-through;
+}
+
+[data-testid="stSidebar"] [class*="st-key-parrotly_remove_"] button,
+[data-testid="stSidebar"] [class*="st-key-parrotly_undo_"] button {
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 2px 5px !important;
+    color: #a7b4c7 !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    font-size: 13px !important;
+}
+
+[data-testid="stSidebar"] [class*="st-key-parrotly_remove_"] button:hover,
+[data-testid="stSidebar"] [class*="st-key-parrotly_undo_"] button:hover {
+    color: #ff7885 !important;
+    background: #172539 !important;
+}
+
+/* Append to assets/styles.css — compact, two-line RAG sources */
+.ps-source-entry {
+    margin: 0.25rem 0 0.65rem;
+}
+.ps-source-entry:last-child {
+    margin-bottom: 0.1rem;
+}
+.ps-source-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    color: #e5edf6;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+.ps-source-header span:first-child {
+    overflow-wrap: anywhere;
+}
+.ps-source-page {
+    color: #99abc1;
+    font-size: 0.74rem;
+    white-space: nowrap;
+    font-weight: 400;
+}
+.ps-source-quote {
+    color: #aabbd0;
+    font-size: 0.79rem;
+    line-height: 1.45;
+    margin-top: 0.12rem;
+    font-style: italic;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+/* Remove the Streamlit expander's card and highlighted hover outline. */
+[data-testid="stChatMessage"] [data-testid="stExpander"],
+[data-testid="stChatMessage"] [data-testid="stExpander"] > details {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: 0 !important;
+}
+
+/* Only a tiny clickable 'N sources' row, not a full-width colored bar. */
+[data-testid="stChatMessage"] [data-testid="stExpander"] summary {
+    width: fit-content !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0.08rem 0.1rem !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    outline-offset: 2px !important;
+    color: #b6c5d8 !important;
+    font-size: 0.8rem !important;
+}
+[data-testid="stChatMessage"] [data-testid="stExpander"] summary:hover,
+[data-testid="stChatMessage"] [data-testid="stExpander"] summary:focus-visible {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #e0e9f6 !important;
+}
+[data-testid="stChatMessage"] [data-testid="stExpander"] summary p,
+[data-testid="stChatMessage"] [data-testid="stExpander"] summary span {
+    font-size: 0.8rem !important;
+    color: inherit !important;
+}
+
+/* Do not keep the default large inner padding when expanded. */
+[data-testid="stChatMessage"] [data-testid="stExpanderDetails"] {
+    padding: 0.35rem 0 0 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+[data-testid="stChatMessage"] [data-testid="stExpander"] details > div {
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+/* One short entry for each unique document (not one row per chunk). */
+[data-testid="stChatMessage"] .ps-source-entry {
+    margin: 0 0 0.65rem !important;
+    padding: 0 !important;
+}
+[data-testid="stChatMessage"] .ps-source-entry:last-child {
+    margin-bottom: 0.1rem !important;
+}
+[data-testid="stChatMessage"] .ps-source-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: #e6eef8;
+    font-size: 0.83rem;
+    font-weight: 600;
+}
+[data-testid="stChatMessage"] .ps-source-header span:first-child {
+    overflow-wrap: anywhere;
+}
+[data-testid="stChatMessage"] .ps-source-page {
+    white-space: nowrap;
+    color: #a8b8ca;
+    font-size: 0.76rem;
+    font-weight: 400;
+}
+[data-testid="stChatMessage"] .ps-source-quote {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    color: #b5c6da;
+    font-size: 0.83rem;
+    font-style: italic;
+    line-height: 1.45;
+    margin: 0.1rem 0 0 !important;
+}

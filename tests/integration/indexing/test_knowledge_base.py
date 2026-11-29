@@ -1,35 +1,38 @@
-"""Integration tests for knowledge base persistence."""
+"""Integration tests for knowledge base rebuilding and persistence."""
 
 from pathlib import Path
+from uuid import uuid4
 
-import faiss
 import numpy as np
 import pytest
 from langchain_core.documents import Document
+from qdrant_client import models
 
-from parrotly.indexing import knowledge_base
+from pairrotly.indexing import knowledge_base
+from pairrotly.vector_store import qdrant_store
 
 
-def test_rebuild_and_load_knowledge_base(
+def test_rebuild_knowledge_base(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     data_dir = tmp_path / "data"
-    storage_dir = tmp_path / "storage"
-
     data_dir.mkdir()
-    (data_dir / "document.txt").write_text(
-        "Retrieval-augmented generation combines retrieval and generation.",
+
+    file_path = data_dir / "document.txt"
+    file_path.write_text(
+        "Sample document content for knowledge base testing.",
         encoding="utf-8",
     )
 
-    index_path = storage_dir / "index.faiss"
-    chunks_path = storage_dir / "chunks.pkl"
+    alias_name = f"test_pairrotly_{uuid4().hex}"
 
     monkeypatch.setattr(knowledge_base, "DATA_DIR", data_dir)
-    monkeypatch.setattr(knowledge_base, "STORAGE_DIR", storage_dir)
-    monkeypatch.setattr(knowledge_base, "INDEX_PATH", index_path)
-    monkeypatch.setattr(knowledge_base, "CHUNKS_PATH", chunks_path)
+    monkeypatch.setattr(
+        qdrant_store,
+        "QDRANT_COLLECTION_NAME",
+        alias_name,
+    )
 
     def mock_embeddings(chunks: list[Document]) -> np.ndarray:
         return np.tile(
@@ -38,22 +41,64 @@ def test_rebuild_and_load_knowledge_base(
         )
 
     monkeypatch.setattr(
-        knowledge_base, "build_embeddings", mock_embeddings
+        knowledge_base,
+        "embed_documents",
+        mock_embeddings,
     )
 
-    knowledge_base.rebuild_knowledge_base()
+    client = qdrant_store.create_qdrant_client()
 
-    assert index_path.is_file()
-    assert chunks_path.is_file()
+    try:
+        knowledge_base.rebuild_knowledge_base()
 
-    from parrotly.utils import io
+        stored_count = client.count(
+            collection_name=alias_name,
+            exact=True,
+        ).count
 
-    monkeypatch.setattr(io, "INDEX_PATH", index_path)
-    monkeypatch.setattr(io, "CHUNKS_PATH", chunks_path)
+        assert stored_count == 1
 
-    index = io.load_index()
-    chunks = io.load_chunks()
+        points, _ = client.scroll(
+            collection_name=alias_name,
+            limit=10,
+            with_payload=True,
+            with_vectors=True,
+        )
 
-    assert index.ntotal == len(chunks) > 0
-    assert all(isinstance(chunk, Document) for chunk in chunks)
-    assert "Retrieval-augmented generation" in chunks[0].page_content
+        assert len(points) == 1
+
+        point = points[0]
+
+        assert point.payload["page_content"] == (
+            "Sample document content for knowledge base testing."
+        )
+
+        assert point.payload["metadata"]["source"] == str(file_path)
+
+        dense_vector = point.vector[
+            qdrant_store.DENSE_VECTOR_NAME
+        ]
+        sparse_vector = point.vector[
+            qdrant_store.SPARSE_VECTOR_NAME
+        ]
+
+        np.testing.assert_allclose(
+            dense_vector,
+            [1.0, 0.0],
+            atol=1e-6,
+        )
+
+        assert isinstance(sparse_vector, models.SparseVector)
+        assert len(sparse_vector.indices) > 0
+        assert len(sparse_vector.indices) == len(sparse_vector.values)
+        assert np.isfinite(sparse_vector.values).all()
+
+    finally:
+        try:
+            collections = client.get_collections().collections
+
+            for collection in collections:
+                if collection.name.startswith(f"{alias_name}_"):
+                    client.delete_collection(collection.name)
+        finally:
+            client.close()

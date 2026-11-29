@@ -1,52 +1,166 @@
-"""Unit checks for Parrotly chat model provider selection."""
+"""Unit tests for chat model provider selection."""
 
 import sys
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
-from parrotly.generation import providers
+from pairrotly.config import (
+    ANTHROPIC_MAX_TOKENS,
+    OLLAMA_BASE_URL,
+    OLLAMA_CHAT_TEMPERATURE,
+)
+from pairrotly.generation import providers
 
 
-def test_ollama_provider(monkeypatch):
-    monkeypatch.setattr(providers, "ChatOllama", lambda **kwargs: kwargs)
+def test_ollama_provider(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mock_constructor = Mock()
 
-    result = providers.build_chat_model("ollama", "llama3.1:8b")
-
-    assert result["model"] == "llama3.1:8b"
-    assert result["temperature"] == 0
-
-
-@pytest.mark.parametrize("provider", ["openai", "anthropic"])
-def test_api_provider_requires_key(provider):
-    with pytest.raises(ValueError, match="API_KEY"):
-        providers.build_chat_model(provider, "some-model")
-
-
-def test_openai_model_selection(monkeypatch):
-    monkeypatch.setitem(
-        sys.modules, "langchain_openai", SimpleNamespace(ChatOpenAI=lambda **kwargs: kwargs)
-    )
-
-    result = providers.build_chat_model("openai", "gpt-5.4-mini", api_key="test-key")
-
-    assert result["model"] == "gpt-5.4-mini"
-    assert result["api_key"] == "test-key"
-
-
-def test_anthropic_model_selection(monkeypatch):
-    monkeypatch.setitem(
-        sys.modules, "langchain_anthropic", SimpleNamespace(ChatAnthropic=lambda **kwargs: kwargs)
+    monkeypatch.setattr(
+        providers,
+        "ChatOllama",
+        mock_constructor,
     )
 
     result = providers.build_chat_model(
-        "anthropic", "claude-haiku-5-5", api_key="test-key"
+        provider="ollama",
+        model="test-model",
     )
 
-    assert result["model"] == "claude-haiku-5-5"
-    assert result["max_tokens"] == 2048
+    assert result is mock_constructor.return_value
+
+    mock_constructor.assert_called_once_with(
+        model="test-model",
+        base_url=OLLAMA_BASE_URL,
+        temperature=OLLAMA_CHAT_TEMPERATURE,
+    )
 
 
-def test_unknown_provider():
-    with pytest.raises(ValueError, match="Unsupported LLM provider"):
-        providers.build_chat_model("other", "unknown")
+def test_build_chat_model_normalizes_provider_and_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mock_constructor = Mock()
+
+    monkeypatch.setattr(
+        providers,
+        "ChatOllama",
+        mock_constructor,
+    )
+
+    providers.build_chat_model(
+        provider="  OLLAMA  ",
+        model="  test-model  ",
+    )
+
+    mock_constructor.assert_called_once_with(
+        model="test-model",
+        base_url=OLLAMA_BASE_URL,
+        temperature=OLLAMA_CHAT_TEMPERATURE,
+    )
+
+
+@pytest.mark.parametrize("provider", ["openai", "anthropic"])
+@pytest.mark.parametrize("api_key", [None, "", "   "])
+def test_api_provider_requires_key(
+    provider: str,
+    api_key: str | None,
+) -> None:
+    with pytest.raises(ValueError, match="API_KEY"):
+        providers.build_chat_model(
+            provider=provider,
+            model="test-model",
+            api_key=api_key,
+        )
+
+
+def test_openai_provider(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mock_constructor = Mock()
+
+    monkeypatch.setitem(
+        sys.modules,
+        "langchain_openai",
+        SimpleNamespace(ChatOpenAI=mock_constructor),
+    )
+
+    result = providers.build_chat_model(
+        provider="openai",
+        model="test-model",
+        api_key="  test-key  ",
+    )
+
+    assert result is mock_constructor.return_value
+
+    mock_constructor.assert_called_once_with(
+        model="test-model",
+        api_key="test-key",
+    )
+
+
+def test_anthropic_provider(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    mock_constructor = Mock()
+
+    monkeypatch.setitem(
+        sys.modules,
+        "langchain_anthropic",
+        SimpleNamespace(ChatAnthropic=mock_constructor),
+    )
+
+    result = providers.build_chat_model(
+        provider="anthropic",
+        model="test-model",
+        api_key="  test-key  ",
+    )
+
+    assert result is mock_constructor.return_value
+
+    mock_constructor.assert_called_once_with(
+        model="test-model",
+        api_key="test-key",
+        max_tokens=ANTHROPIC_MAX_TOKENS,
+    )
+
+
+@pytest.mark.parametrize("provider", ["", "   ", "\n\t"])
+def test_build_chat_model_rejects_empty_provider(
+    provider: str,
+) -> None:
+    with pytest.raises(
+        ValueError,
+        match="Provider name cannot be empty",
+    ):
+        providers.build_chat_model(
+            provider=provider,
+            model="test-model",
+        )
+
+
+@pytest.mark.parametrize("model", ["", "   ", "\n\t"])
+def test_build_chat_model_rejects_empty_model(
+    model: str,
+) -> None:
+    with pytest.raises(
+        ValueError,
+        match="Model name cannot be empty",
+    ):
+        providers.build_chat_model(
+            provider="ollama",
+            model=model,
+        )
+
+
+def test_build_chat_model_rejects_unsupported_provider() -> None:
+    with pytest.raises(
+        ValueError,
+        match="Unsupported LLM provider",
+    ):
+        providers.build_chat_model(
+            provider="unsupported",
+            model="test-model",
+        )

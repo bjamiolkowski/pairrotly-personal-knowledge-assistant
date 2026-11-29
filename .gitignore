@@ -1,83 +1,37 @@
-# =========================
 # Python
-# =========================
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
 
-# =========================
 # Virtual environments
-# =========================
 venv/
 .venv/
+
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
 
-# =========================
 # Logs
-# =========================
 logs/
 *.log
 
-# =========================
-# Streamlit
-# =========================
-.streamlit/secrets.toml
-
-# =========================
-# Data / storage (RAG specific)
-# =========================
-
-# ignore content
+# Document library
 data/*
-storage/*
-
-# keep folders
 !data/.gitkeep
-!storage/.gitkeep
 
-# ignore files
-*.pdf
-*.epub
-*.faiss
-*.pkl
+# Testing
+.pytest_cache/
 
-# (opcjonalnie - jeśli nie chcesz commitować txt)
-# *.txt
+# Packaging
+*.egg-info/
+build/
+dist/
 
-# =========================
-# Models / artifacts
-# =========================
-models/
-
-# =========================
-# Jupyter
-# =========================
-.ipynb_checkpoints/
-
-# =========================
 # IDEs
-# =========================
 .vscode/
 .idea/
 
-# =========================
 # OS files
-# =========================
 .DS_Store
 Thumbs.db
-
-# =========================
-# Temp files
-# =========================
-*.tmp
-*.temp
-
-# =========================
-# Evaluation outputs
-# =========================
-evaluation/results/*
-!evaluation/results/.gitkeep
-*.egg-info/

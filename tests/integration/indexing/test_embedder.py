@@ -3,20 +3,20 @@
 import numpy as np
 from langchain_core.documents import Document
 
-from parrotly.indexing.embedder import build_embeddings, embed_text
+from pairrotly.indexing.embedder import embed_documents, embed_query
 
 
 def test_ollama_embeddings() -> None:
     """Verify embedding generation with the configured Ollama model."""
-    query = "What is retrieval-augmented generation?"
+    query = "Sample query for embedding testing."
 
     chunks = [
-        Document(page_content="RAG combines retrieval with text generation."),
-        Document(page_content="FAISS enables efficient vector similarity search."),
+        Document(page_content="First sample document for testing."),
+        Document(page_content="Second sample document for testing."),
     ]
 
-    query_embedding = embed_text(query)
-    document_embeddings = build_embeddings(chunks)
+    query_embedding = embed_query(query)
+    document_embeddings = embed_documents(chunks)
 
     assert query_embedding.shape[0] == 1
     assert document_embeddings.shape[0] == len(chunks)
@@ -33,6 +33,7 @@ def test_ollama_embeddings() -> None:
         1.0,
         atol=1e-5,
     )
+
     np.testing.assert_allclose(
         np.linalg.norm(document_embeddings, axis=1),
         1.0,

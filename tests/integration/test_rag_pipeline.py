@@ -1,69 +1,105 @@
 """End-to-end integration test for the RAG pipeline using local models."""
 
 import os
+from pathlib import Path
+from uuid import uuid4
 
 import pytest
-from langchain_core.documents import Document
-from langchain_ollama import ChatOllama
 
-from src.config import OLLAMA_BASE_URL
-from parrotly.indexing.embedder import build_embeddings
-from parrotly.indexing.knowledge_base import build_faiss_index
-from parrotly.orchestration.pipeline import RAGPipeline
-from parrotly.post_retrieval.reranking import build_reranker
+from pairrotly.config import GENERATION_MODEL
+from pairrotly.generation.providers import build_chat_model
+from pairrotly.indexing import knowledge_base
+from pairrotly.orchestration.pipeline import RAGPipeline
+from pairrotly.post_retrieval.reranking import build_reranker
+from pairrotly.vector_store import qdrant_store
 
 
 @pytest.mark.skipif(
     os.getenv("RUN_RAG_E2E") != "1",
-    reason="Requires Ollama and a local cross-encoder model.",
+    reason="Requires Qdrant, Ollama, FastEmbed, and a cross-encoder model.",
 )
-def test_rag_pipeline_end_to_end():
-    """Verify the full RAG flow using real embeddings and LLMs."""
-    documents = [
-        Document(
-            page_content=(
-                "The codename of the Parrotly test deployment "
-                "is Blue Finch."
-            ),
-            metadata={"source": "deployment.txt"},
-        ),
-        Document(
-            page_content=(
-                "Parrotly uses FAISS for dense semantic retrieval."
-            ),
-            metadata={"source": "retrieval.txt"},
-        ),
-        Document(
-            page_content=(
-                "Parrotly uses BM25 for sparse keyword retrieval."
-            ),
-            metadata={"source": "search.txt"},
-        ),
-    ]
+def test_rag_pipeline_end_to_end(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify indexing, retrieval, reranking, and grounded generation."""
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
 
-    embeddings = build_embeddings(documents)
-    index = build_faiss_index(embeddings)
+    sample_documents = {
+        "deployment.txt": (
+            "The codename of the test deployment is Blue Finch."
+        ),
+        "documentation.txt": (
+            "The system documentation describes configuration "
+            "and installation procedures."
+        ),
+        "maintenance.txt": (
+            "System maintenance includes regular backups "
+            "and software updates."
+        ),
+    }
 
-    llm = ChatOllama(
-        model="llama3.1:8b",
-        base_url=OLLAMA_BASE_URL,
-        temperature=0,
+    for filename, content in sample_documents.items():
+        (data_dir / filename).write_text(
+            content,
+            encoding="utf-8",
+        )
+
+    alias_name = f"test_pairrotly_e2e_{uuid4().hex}"
+
+    monkeypatch.setattr(
+        knowledge_base,
+        "DATA_DIR",
+        data_dir,
     )
 
-    reranker = build_reranker()
-
-    pipeline = RAGPipeline(
-        index=index,
-        chunks=documents,
-        llm=llm,
-        reranker=reranker,
-        model_name="llama3.1:8b",
-        candidate_k=3,
-        top_k=3,
+    monkeypatch.setattr(
+        qdrant_store,
+        "QDRANT_COLLECTION_NAME",
+        alias_name,
     )
 
-    answer = pipeline.answer(
-        "What is the codename of the Parrotly test deployment?"
-    )
+    client = qdrant_store.create_qdrant_client()
 
-    assert "blue finch" in answer.lower()
+    try:
+        knowledge_base.rebuild_knowledge_base()
+
+        stored_count = client.count(
+            collection_name=alias_name,
+            exact=True,
+        ).count
+
+        assert stored_count == len(sample_documents)
+
+        llm = build_chat_model(
+            provider="ollama",
+            model=GENERATION_MODEL,
+        )
+
+        reranker = build_reranker()
+
+        pipeline = RAGPipeline(
+            llm=llm,
+            reranker=reranker,
+            model_name=GENERATION_MODEL,
+            candidate_k=3,
+            top_k=3,
+        )
+
+        answer = pipeline.answer(
+            "What is the codename of the test deployment?"
+        )
+
+        assert answer.strip()
+        assert "blue finch" in answer.casefold()
+
+    finally:
+        try:
+            collections = client.get_collections().collections
+
+            for collection in collections:
+                if collection.name.startswith(f"{alias_name}_"):
+                    client.delete_collection(collection.name)
+        finally:
+            client.close()
