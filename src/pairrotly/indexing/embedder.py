@@ -1,4 +1,4 @@
-"""Generate L2-normalized embeddings using Ollama."""
+"""Convert document chunks and user queries into numerical vectors using Ollama."""
 
 from time import sleep
 import numpy as np

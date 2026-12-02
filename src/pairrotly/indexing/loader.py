@@ -9,18 +9,20 @@ from pairrotly.config import OCR_DPI, OCR_LANGUAGE
 
 
 def load_txt(file_path: Path) -> list[Document]:
-    """Load a UTF-8 text file as a LangChain document."""
+    """Load a UTF-8 text file as a document."""
     text = file_path.read_text(encoding="utf-8")
 
     if not text.strip():
         raise ValueError(f"TXT file contains no text: {file_path}")
 
-    return [
+    document = [
         Document(
             page_content=text,
             metadata={"source": str(file_path)},
         )
-    ]
+    ] 
+
+    return document
 
 
 def load_pdf(file_path: Path) -> list[Document]:

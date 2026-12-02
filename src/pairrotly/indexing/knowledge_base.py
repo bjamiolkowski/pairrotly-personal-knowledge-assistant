@@ -1,4 +1,4 @@
-"""Rebuild the knowledge base from source documents."""
+"""Build the knowledge base by processing documents and storing their embeddings."""
 
 from pairrotly.config import DATA_DIR
 from pairrotly.indexing.chunker import chunk_documents
