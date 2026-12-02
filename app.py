@@ -18,7 +18,6 @@ def setup_page() -> None:
     """Configure the page and apply the existing Pairrotly stylesheet."""
     st.set_page_config(
         page_title="Pairrotly",
-        page_icon="🦜",
         layout="wide",
     )
 
@@ -41,7 +40,10 @@ def init_session_state() -> None:
 
 def render_header() -> None:
     """Display the product introduction."""
-    st.title("🦜 Pairrotly")
+    st.markdown(
+        '<h1>P<span style="color: #60A5FA;">ai</span>rrotly</h1>',
+        unsafe_allow_html=True,
+    )
     st.markdown(
         "**Personal Knowledge Assistant** powered by "
         "Retrieval-Augmented Generation."

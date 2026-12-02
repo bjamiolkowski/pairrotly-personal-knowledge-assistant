@@ -8,6 +8,7 @@ import pytest
 
 from pairrotly.config import (
     ANTHROPIC_MAX_TOKENS,
+    MAX_GENERATION_TOKENS,
     OLLAMA_BASE_URL,
     OLLAMA_CHAT_TEMPERATURE,
 )
@@ -36,6 +37,7 @@ def test_ollama_provider(
         model="test-model",
         base_url=OLLAMA_BASE_URL,
         temperature=OLLAMA_CHAT_TEMPERATURE,
+        num_predict=MAX_GENERATION_TOKENS,
     )
 
 
@@ -59,6 +61,7 @@ def test_build_chat_model_normalizes_provider_and_model(
         model="test-model",
         base_url=OLLAMA_BASE_URL,
         temperature=OLLAMA_CHAT_TEMPERATURE,
+        num_predict=MAX_GENERATION_TOKENS,
     )
 
 
@@ -98,6 +101,7 @@ def test_openai_provider(
     mock_constructor.assert_called_once_with(
         model="test-model",
         api_key="test-key",
+        max_tokens=MAX_GENERATION_TOKENS,
     )
 
 
@@ -123,7 +127,10 @@ def test_anthropic_provider(
     mock_constructor.assert_called_once_with(
         model="test-model",
         api_key="test-key",
-        max_tokens=ANTHROPIC_MAX_TOKENS,
+        max_tokens=min(
+            ANTHROPIC_MAX_TOKENS,
+            MAX_GENERATION_TOKENS,
+        ),
     )
 
 

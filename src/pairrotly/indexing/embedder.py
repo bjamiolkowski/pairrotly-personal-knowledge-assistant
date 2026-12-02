@@ -1,5 +1,6 @@
 """Generate L2-normalized embeddings using Ollama."""
 
+from time import sleep
 import numpy as np
 from langchain_core.documents import Document
 from langchain_ollama import OllamaEmbeddings
@@ -89,5 +90,10 @@ def embed_documents(
             )
 
         vectors.extend(batch_vectors)
+
+        if start % (batch_size * 100) == 0:
+            print(f"Embedded {len(vectors)}/{len(texts)} chunks")
+
+        sleep(0.5)
 
     return normalize_embeddings(vectors)

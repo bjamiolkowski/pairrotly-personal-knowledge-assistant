@@ -35,3 +35,18 @@ dist/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Evaluation datasets
+evaluation/datasets/*.jsonl
+evaluation/datasets/documents/*
+!evaluation/datasets/documents/.gitkeep
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Evaluation results
+evaluation/results/*
+!evaluation/results/.gitkeep
+
+# Local archives
+pairrotly-src.zip

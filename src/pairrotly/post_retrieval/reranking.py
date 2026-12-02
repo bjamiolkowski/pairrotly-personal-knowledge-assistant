@@ -1,5 +1,7 @@
 """Rerank retrieved documents using a cross-encoder."""
 
+from pathlib import Path
+
 import numpy as np
 from langchain_core.documents import Document
 from sentence_transformers import CrossEncoder
@@ -25,7 +27,7 @@ def rerank_documents(
     reranker: CrossEncoder,
     top_k: int = RERANK_TOP_K,
 ) -> list[Document]:
-    """Return the top documents ranked by cross-encoder relevance."""
+    """Return documents ranked by content and source relevance."""
     query = query.strip()
 
     if not query:
@@ -37,10 +39,17 @@ def rerank_documents(
     if not documents:
         return []
 
-    pairs = [
-        (query, document.page_content)
-        for document in documents
-    ]
+    pairs = []
+
+    for document in documents:
+        source = document.metadata.get("source")
+        content = document.page_content
+
+        if source:
+            source_name = Path(source).stem.replace("_", " ")
+            content = f"Source: {source_name}\n{content}"
+
+        pairs.append((query, content))
 
     scores = np.asarray(reranker.predict(pairs))
 

@@ -18,6 +18,9 @@ class FakeCrossEncoder:
             "Low relevance": 0.1,
             "High relevance": 0.9,
             "Medium relevance": 0.5,
+            "Source: low\nLow relevance": 0.1,
+            "Source: high\nHigh relevance": 0.9,
+            "Source: medium\nMedium relevance": 0.5,
         }
 
     def predict(
@@ -102,9 +105,9 @@ def test_rerank_documents_passes_query_document_pairs(
 
     assert reranker.calls == [
         [
-            ("Sample query", "Low relevance"),
-            ("Sample query", "High relevance"),
-            ("Sample query", "Medium relevance"),
+            ("Sample query", "Source: low\nLow relevance"),
+            ("Sample query", "Source: high\nHigh relevance"),
+            ("Sample query", "Source: medium\nMedium relevance"),
         ]
     ]
 
@@ -396,3 +399,34 @@ def test_build_reranker_rejects_empty_model_name(
         reranking.build_reranker(model_name=model_name)
 
     mock_constructor.assert_not_called()
+
+
+def test_rerank_documents_formats_source_metadata() -> None:
+    document = Document(
+        page_content="Annual revenue increased.",
+        metadata={"source": "MICROSOFT_2022_10K.pdf"},
+    )
+
+    reranker = Mock()
+    reranker.predict.return_value = [0.9]
+
+    results = reranking.rerank_documents(
+        "What was Microsoft's revenue?",
+        [document],
+        reranker,
+    )
+
+    reranker.predict.assert_called_once_with(
+        [
+            (
+                "What was Microsoft's revenue?",
+                "Source: MICROSOFT 2022 10K\nAnnual revenue increased.",
+            )
+        ]
+    )
+
+    assert results[0] is document
+    assert document.page_content == "Annual revenue increased."
+    assert document.metadata == {
+        "source": "MICROSOFT_2022_10K.pdf",
+    }

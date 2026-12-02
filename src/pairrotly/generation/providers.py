@@ -5,6 +5,7 @@ from langchain_ollama import ChatOllama
 
 from pairrotly.config import (
     ANTHROPIC_MAX_TOKENS,
+    MAX_GENERATION_TOKENS,
     OLLAMA_BASE_URL,
     OLLAMA_CHAT_TEMPERATURE,
 )
@@ -31,6 +32,7 @@ def build_chat_model(
             model=model,
             base_url=OLLAMA_BASE_URL,
             temperature=OLLAMA_CHAT_TEMPERATURE,
+            num_predict=MAX_GENERATION_TOKENS,
         )
 
     if provider == "openai":
@@ -44,6 +46,7 @@ def build_chat_model(
         return ChatOpenAI(
             model=model,
             api_key=api_key.strip(),
+            max_tokens=MAX_GENERATION_TOKENS,
         )
 
     if provider == "anthropic":
@@ -57,7 +60,10 @@ def build_chat_model(
         return ChatAnthropic(
             model=model,
             api_key=api_key.strip(),
-            max_tokens=ANTHROPIC_MAX_TOKENS,
+            max_tokens=min(
+                ANTHROPIC_MAX_TOKENS,
+                MAX_GENERATION_TOKENS,
+            ),
         )
 
     raise ValueError(f"Unsupported LLM provider: {provider}")
